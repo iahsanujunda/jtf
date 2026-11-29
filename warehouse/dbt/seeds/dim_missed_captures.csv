@@ -1,0 +1,2 @@
+source,extraction_date,reason
+openmeteo_live,2026-11-23,"Open-Meteo answered 429 (daily API request limit exceeded) at 08:45; nothing was stored"
