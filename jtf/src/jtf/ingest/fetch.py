@@ -56,7 +56,10 @@ class CaptureResult:
 
     @property
     def ok(self) -> bool:
-        return not self.failures
+        """Nothing failed, and nothing was left unfetched that no later run will fetch. An initial
+        load that stops early resumes where it stopped; a daily capture or a re-capture that
+        stops early has missed what it was run for, and tomorrow's run fetches tomorrow's."""
+        return not self.failures and not (self.stopped and self.mode != "initial")
 
     def summary(self) -> str:
         lines = [
@@ -64,8 +67,10 @@ class CaptureResult:
             f"unchanged={len(self.unchanged)} skipped={len(self.skipped)} gaps={len(self.gaps)} "
             f"failed={len(self.failures)} calls={self.calls_spent:g}"
         ]
-        if self.stopped:
+        if self.stopped and self.mode == "initial":
             lines.append(f"STOPPED EARLY: {self.stopped}; run again to resume")
+        elif self.stopped:
+            lines.append(f"FAILED, stopped early: {self.stopped}")
         lines += [f"FAILED {f}" for f in self.failures]
         lines += [f"stored {s}" for s in self.stored]
         return "\n".join(lines)
@@ -288,7 +293,8 @@ def run_source(
     sleep: Callable[[float], None] = time.sleep,
     max_calls: float | None = None,
 ) -> CaptureResult:
-    """Fetch one source's items for a mode. Success only if no item failed."""
+    """Fetch one source's items for a mode. Success only if no item failed and, outside an initial
+    load, none was left unfetched."""
     if mode not in MODES:
         raise ValueError(f"Unknown mode {mode!r}; expected one of {MODES}")
     make_items = source.items_for(mode)
