@@ -81,3 +81,28 @@ seeds:
           ECMWF, then GSM (notebooks/04_ods_to_dwd.ipynb, section 3.6).
         data_tests: [unique, not_null]
 
+
+  - name: dim_missed_captures
+    description: >
+      The daily captures known to have failed, one row per source and extraction day, each with
+      what happened. A forecast endpoint answers with the forecast as it stands, so a missed
+      morning can't be fetched later: the day stays without that input, and a test that would
+      fail for it forever reads this list and passes it by name, staying strict for every other
+      day. A row is added by a commit, once the failure has been looked at; a day listed here
+      that has a capture after all fails dwd_source_captures__none_on_a_day_recorded_as_missed.
+    config:
+      column_types: {source: string, extraction_date: date, reason: string}
+    columns:
+      - name: source
+        description: The source as the capture names it (dwd_source_captures.source).
+        data_tests: [not_null]
+      - name: extraction_date
+        description: The day in JST on which the capture should have run.
+        data_tests: [not_null]
+      - name: reason
+        description: What the job's log says happened.
+        data_tests: [not_null]
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [source, extraction_date]
