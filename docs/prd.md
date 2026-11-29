@@ -284,8 +284,10 @@ deploy/
 
 | Environment | Where | What runs | Infrastructure as code |
 | --- | --- | --- | --- |
-| dev | Laptop + GCP dev project | `dagster dev` on the laptop (local storage, runs in-process) against the dev bucket and dev BigQuery datasets; `jtf` commands for one-off steps; CI runs dbt and integration tests there through Workload Identity Federation | Terraform `envs/dev` |
-| prod | GCP prod project | Capture and fallback jobs on Cloud Run; Dagster on a VM; Cloud SQL, MLflow and the dashboard | Terraform `envs/prod` |
+| dev | Laptop + GCP dev project | Where a change is built and tried: a worktree's builds in datasets of its own, reading prod's parsed rows; `jtf` commands for one-off steps; CI runs dbt and integration tests there through Workload Identity Federation. Nothing that is kept lives here | Terraform `envs/dev` |
+| prod | GCP prod project | Every asset the project produces: the raw files, the warehouse, every recorded run, the trained models' files. Capture and fallback jobs on Cloud Run; Dagster, MLflow and the dashboard | Terraform `envs/prod` |
+
+In phase 1 the orchestrator runs on a laptop, from a clean checkout of `main`, and writes the warehouse in prod; it is the only writer besides the capture jobs. The hosting described above (a VM and Cloud SQL for Dagster) was not built: no machine is to be managed by hand, and Dagster's home in the cloud is designed again in the next phase, starting from a daemon started on demand as a Cloud Run job.
 
 - No staging: replays and shadow runs write to their own datasets in prod, which covers what a staging copy would test
 - One MLflow server, in prod, serves both environments. Dev runs log under `dev/` experiments, and only the release workflow may move the `production` alias
@@ -314,7 +316,7 @@ Rules that keep it forkable:
 
 ## Development and release workflow
 
-Work happens on a laptop against the dev project; anything that reaches prod goes through a pull request, one image build and an approval, and permissions make that the only path.
+Work happens on a laptop against the dev project; anything that reaches prod goes through a pull request, one image build and an approval, and permissions make that the only path. Until images run the pipeline, the warehouse in prod is written by the orchestrator on a laptop, which refuses anything but a clean checkout of `main`.
 
 ![Development and release workflow](assets/dev-workflow.svg)
 
