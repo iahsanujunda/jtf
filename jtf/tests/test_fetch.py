@@ -246,6 +246,43 @@ def test_quota_refusal_stops_without_failing(tmp_path):
     assert len(result.stored) == 2 and "429" in result.stopped
 
 
+class Pings:
+    """A health check that records what it was told."""
+
+    def __init__(self):
+        self.sent = []
+
+    def start(self):
+        self.sent.append("start")
+
+    def success(self, body):
+        self.sent.append("success")
+
+    def fail(self, body):
+        self.sent.append("fail")
+
+
+@pytest.mark.parametrize(("mode", "ok"), [("daily", False), ("initial", True)])
+def test_a_daily_capture_refused_by_the_source_fails_and_says_so(tmp_path, mode, ok):
+    """Open-Meteo answered a morning's capture with 429 and the job reported success: nothing
+    resumes a daily capture, so a stop is a failure there, and only there."""
+    source = get_source("openmeteo_live" if mode == "daily" else "openmeteo_single_runs")
+    calls, pings = [], Pings()
+    result = run_source(
+        source,
+        mode=mode,
+        store=LocalStore(tmp_path),
+        client=open_meteo_client(1.0, statuses={1: 429}, calls=calls),
+        healthcheck=pings,
+        now=lambda: datetime(2026, 4, 10, tzinfo=UTC),
+        sleep=lambda _: None,
+    )
+    assert len(calls) == 1 and "429" in result.stopped and not result.stored  # it was refused
+    assert result.ok is ok
+    assert pings.sent == ["start", "success" if ok else "fail"]
+    assert ("FAILED, stopped early" in result.summary()) is not ok
+
+
 def test_initial_loads_do_not_ping_and_recapture_has_its_own_check():
     source = get_source("tepco_actuals")
     assert Healthcheck.for_source("KEY", source, "initial").url is None
