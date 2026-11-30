@@ -7,12 +7,12 @@ This is the working plan for phase 1 and is meant to be complete on its own. The
 ## Done when
 
 1. The capture job runs daily in prod on schedule, and every missed capture raises an alert
-2. Dagster runs locally and in prod. The prod UI shows every source's files per day with freshness checks, and the parse and dbt chain runs on its own when new captures land
+2. Dagster runs on the laptop from a clean checkout of `main` and writes the warehouse in prod (Dagster hosted in prod moved to the next phase). Its UI shows every source's files per day with freshness checks, and the parse and dbt chain runs on its own when new captures land
 3. The initial history is loaded, and all phase-1 sources are parsed into ODS, DWD and DWS
 4. The time machine passes its determinism and future-poison tests in CI, and a reproduce replay of an earlier what-if run matches it exactly
 5. M1 beats the strongest baseline, the seven-day mean scaled by the forecast (skill above 0), in the rolling backtest on daylight slots, with P10–P90 coverage reported; it is compared with TEPCO's forecast over whatever capture period exists, stated as such
 6. F2 (lookahead leak) and F1 (late weather) are written up in [docs/scenarios](../scenarios/)
-7. The root README explains the design, the results with their fidelity, and an honest status
+7. The root README explains the approach and gives an honest status. Results stay where they can carry their period and fidelity, in the notebooks and the progress doc: the numbers change with every model, the approach does not
 8. Nothing account-specific is hard-coded: project IDs, region, billing account and GitHub repo are Terraform variables, and both projects were set up through `make bootstrap`. The fork guide comes in phase 4
 
 ## Scope
