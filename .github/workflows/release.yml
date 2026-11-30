@@ -1,0 +1,118 @@
+name: release
+
+# Builds the image once and puts it on the capture jobs in prod, after the owner's approval.
+# What is released is named by digest everywhere; the registry's tag `prod` says which image
+# that is, and prod's Terraform reads it from there (deploy/terraform/envs/prod).
+
+on:
+  push:
+    branches: [main]
+    # What the image is made from. Tests and READMEs are copied into it but change nothing it does
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.python-version'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'jtf/**'
+      - '!jtf/tests/**'
+      - '!jtf/**/*.md'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time, and none cancelled halfway through the jobs. Of the releases waiting
+# behind one, GitHub keeps only the newest.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # The environment asks for the owner's approval before any step runs, and only a job in it
+    # can act as the release account (deploy/bootstrap).
+    environment: prod
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: ${{ vars.GCP_PROD_PROJECT }}
+      REGION: ${{ vars.GCP_REGION }}
+      REPO: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROD_PROJECT }}/jtf/jtf
+      # The job that tries a new image first: it asks its source for one page and a few dozen
+      # headers, and a capture of that page at an odd hour changes nothing downstream.
+      FIRST_JOB: jtf-fetch-meti-fit-capacity
+    steps:
+      - name: Check the repository variables are set
+        run: |
+          for name in GCP_PROD_PROJECT GCP_REGION GCP_WORKLOAD_IDENTITY_PROVIDER GCP_CI_RELEASE_SERVICE_ACCOUNT; do
+            if [ -z "${!name}" ]; then echo "::error::Repository variable $name is not set"; exit 1; fi
+          done
+        env:
+          GCP_PROD_PROJECT: ${{ vars.GCP_PROD_PROJECT }}
+          GCP_REGION: ${{ vars.GCP_REGION }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_CI_RELEASE_SERVICE_ACCOUNT: ${{ vars.GCP_CI_RELEASE_SERVICE_ACCOUNT }}
+      - uses: actions/checkout@v7
+      # Workload identity federation: no key is stored; GitHub's short-lived token is exchanged.
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_RELEASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+
+      - name: Build the image and see it start
+        run: |
+          docker build -t "$REPO:${GITHUB_SHA::7}" .
+          docker run --rm "$REPO:${GITHUB_SHA::7}" version
+      - name: Push it, and take its digest
+        run: |
+          docker push "$REPO:${GITHUB_SHA::7}"
+          image=$(docker inspect --format='{{index .RepoDigests 0}}' "$REPO:${GITHUB_SHA::7}")
+          case "$image" in
+            "$REPO"@sha256:*) echo "IMAGE=$image" >> "$GITHUB_ENV" ;;
+            *) echo "::error::Expected $REPO@sha256:…, got '$image'"; exit 1 ;;
+          esac
+
+      - name: List the capture jobs
+        run: |
+          gcloud run jobs list --project="$PROJECT" --region="$REGION" \
+            --filter='metadata.labels.app=jtf' --format='value(metadata.name)' | sort > jobs.txt
+          cat jobs.txt
+          grep -qx "$FIRST_JOB" jobs.txt || { echo "::error::$FIRST_JOB is not among the jobs"; exit 1; }
+      # A job is told which image it runs, to write it beside every file it stores
+      - name: Put the image on one job and run it
+        run: |
+          gcloud run jobs update "$FIRST_JOB" --project="$PROJECT" --region="$REGION" \
+            --image="$IMAGE" --update-env-vars="JTF_IMAGE_DIGEST=$IMAGE"
+          gcloud run jobs execute "$FIRST_JOB" --project="$PROJECT" --region="$REGION" --wait
+      - name: Put the image on the other jobs
+        run: |
+          grep -vx "$FIRST_JOB" jobs.txt | while read -r job; do
+            gcloud run jobs update "$job" --project="$PROJECT" --region="$REGION" \
+              --image="$IMAGE" --update-env-vars="JTF_IMAGE_DIGEST=$IMAGE"
+          done
+      - name: Check every job runs it
+        run: |
+          gcloud run jobs list --project="$PROJECT" --region="$REGION" \
+            --filter='metadata.labels.app=jtf' \
+            --format='value(metadata.name,spec.template.spec.template.spec.containers[0].image)' > now.txt
+          others=$(awk -v image="$IMAGE" '$2 != image' now.txt)
+          if [ -n "$others" ]; then echo "::error::Not on the new image:"; echo "$others"; exit 1; fi
+          if [ "$(wc -l < now.txt)" -ne "$(wc -l < jobs.txt)" ]; then
+            echo "::error::The jobs changed during the release"; exit 1
+          fi
+      # Last, so that the tag never names an image the jobs don't all run. Until it moves,
+      # a `terraform apply` in prod puts the jobs back on the image before this one.
+      - name: Move the tag `prod` to the image
+        run: |
+          docker tag "$REPO:${GITHUB_SHA::7}" "$REPO:prod"
+          docker push "$REPO:prod"
+          {
+            echo "Released \`$IMAGE\`"
+            echo "from \`$GITHUB_SHA\` to $(wc -l < jobs.txt) capture jobs; $FIRST_JOB ran on it first."
+          } >> "$GITHUB_STEP_SUMMARY"

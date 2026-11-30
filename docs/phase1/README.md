@@ -43,7 +43,7 @@ Steps 1–3 are done. The rest runs in this order, not by number:
 2. **Step 6**, the time machine, on the skeleton
 3. **Step 7**, features and the model, each feature graduating into DWS
 4. **Step 8**, the fault scenarios
-5. **The release path**, whenever a step finishes early: `release.yml` (planned in step 1, not built yet), branch protection on `main`, the image's size and cleanup policy
+5. **The release path**, whenever a step finishes early: `release.yml` (built on 2026-11-30), branch protection on `main`, the image's size and cleanup policy
 6. **Step 4**, prod owns the warehouse, once the chain runs end to end in `dagster dev`. Dagster itself moves to the cloud in the next phase
 7. **Step 9**, the README
 
@@ -285,7 +285,7 @@ Each write-up uses the [template](../scenarios/README.md), with the expected out
 | Workflow | Phase-1 contents |
 | --- | --- |
 | `ci.yml` (PRs) | One job per component, each only when its folder changes: `jtf` (ruff, unit tests, `dagster definitions validate`), `warehouse` (unit tests, an empty `dbt build` and the SQL rules, in a PR dataset that reads no real data), `deploy` (`terraform validate` and `plan`); `e2e_tests` when `jtf/` or `warehouse/` changes |
-| `release.yml` (merge to `main`) | Build the image once, push it to Artifact Registry, and after approval point the capture job and the Dagster code location at the new digest |
+| `release.yml` (merge to `main`) | After approval: build the image once, push it to Artifact Registry, try it on one capture job, put it on the rest by digest, and move the registry's tag `prod`, from which prod's Terraform reads the image ([workflows](../../.github/workflows/README.md#the-release)). The orchestrator runs from a checkout in this phase, not from the image |
 
 **Repo skeleton:** Python 3.12; a uv workspace with the root `pyproject.toml` as its root and `jtf/` as its member, each component owning its tests (see the PRD's code and test ownership); `jtf` CLI (Typer); `dagster`, `dagster-webserver`, `dagster-dbt`, `dagster-postgres`, `dagster-docker`, `dagster-gcp`; ruff and pytest; one Dockerfile whose image serves the capture job, the Dagster code location and runs; Makefile for `setup`, `lint`, `test`, `dev` (starts `dagster dev`). Local work authenticates with `gcloud auth application-default login`.
 

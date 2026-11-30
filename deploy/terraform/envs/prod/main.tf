@@ -23,13 +23,32 @@ provider "google" {
   region  = var.region
 }
 
+# The account the release workflow runs as, and the registry it pushes to, both made by
+# deploy/bootstrap
+data "google_service_account" "ci_release" {
+  project    = var.project_id
+  account_id = "ci-release"
+}
+
+# The released image: the one the registry's tag `prod` is on. The release workflow
+# (.github/workflows/release.yml) puts a new image on the capture jobs and then moves the tag, so
+# after a release this configuration already describes the jobs as they are, and an apply can
+# never put an older image back. Applying is also how a release is undone: move the tag, apply.
+data "google_artifact_registry_docker_image" "released" {
+  project       = var.project_id
+  location      = var.region
+  repository_id = "jtf"
+  image_name    = "jtf:prod"
+}
+
 module "forecast_env" {
   source = "../../modules/forecast_env"
 
-  project_id = var.project_id
-  env        = "prod"
-  region     = var.region
-  image      = var.image
+  project_id              = var.project_id
+  env                     = "prod"
+  region                  = var.region
+  image                   = data.google_artifact_registry_docker_image.released.self_link
+  release_service_account = data.google_service_account.ci_release.email
 }
 
 # The warehouse: everything built from the raw files, and every recorded run. Written only by the
