@@ -1,5 +1,5 @@
 # Local shortcuts only. CI calls the same tools directly.
-.PHONY: setup lint fmt test rules e2e image dagster dagster-update where dbt main-state sql own-place try
+.PHONY: setup lint fmt test rules e2e image bootstrap dagster dagster-update where dbt main-state sql own-place try
 
 IMAGE ?= jtf:local
 # Settings are two gitignored files in the main checkout. `.env` is what runs there: Dagster, on
@@ -44,6 +44,12 @@ e2e:
 
 image:
 	docker build -t $(IMAGE) .
+
+# Once per account, and again whenever deploy/bootstrap changes: the APIs, the state bucket, GitHub's
+# way in and the CI accounts, with your own gcloud login; then the GitHub variables and the
+# environment `prod`. It plans first and applies only on a typed yes
+bootstrap:
+	deploy/scripts/bootstrap.sh
 
 # Dagster on the laptop: UI on http://localhost:3000, state kept in .dagster/, settings from .env;
 # with MLflow (the group ml) for the backtest.

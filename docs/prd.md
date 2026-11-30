@@ -252,7 +252,7 @@ jepx-tokyo-forecast/
 | `jtf/` | All logic outside SQL: fetch, parse, storage, ML, Dagster definitions, CLI | Parsers on real source files, create-only storage, deterministic model code, Dagster definitions load, ODS fingerprints recorded at load and checked after it | Offline, no credentials |
 | `warehouse/dbt/` | All SQL: DWD, DWS, ADS, monitoring, the `as_of` macro | dbt data tests; dbt unit tests for `as_of`, unit conversions and slot labels; rules (no clock reads, inputs only through `as_of`, no DWS read of ODS) | In CI, hermetic: unit tests, an empty build and the rules in a PR dataset that reads no real data. On real data: the data tests after every build, as pipeline checks, and the fingerprint after every load |
 | `dashboard/` | The React app | Views render fixture snapshots correctly | Offline |
-| `deploy/` | Terraform and Dagster deployment config | `terraform validate` and `plan` per environment; compose config valid | Plan needs read access to GCP |
+| `deploy/` | Terraform and Dagster deployment config | `terraform fmt -check` and `terraform validate` per root; compose config valid | No `plan` in CI: it needs read access to all of prod, so the owner reads it before each apply |
 | `e2e_tests/` | Nothing of its own | Determinism, future poison, reproduce, one day end to end | In a PR dataset, when `jtf/` or `warehouse/` changes |
 
 **deploy/**: the app knows nothing about where it runs; everything GCP-specific lives here.

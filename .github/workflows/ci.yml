@@ -15,9 +15,10 @@ jobs:
       jtf: ${{ steps.filter.outputs.jtf }}
       warehouse: ${{ steps.filter.outputs.warehouse }}
       e2e: ${{ steps.filter.outputs.e2e }}
+      deploy: ${{ steps.filter.outputs.deploy }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           # The jtf job lints every notebook, and its tests load the dbt project into Dagster,
@@ -49,14 +50,17 @@ jobs:
               - 'pyproject.toml'
               - 'uv.lock'
               - '.github/workflows/ci.yml'
+            deploy:
+              - 'deploy/**'
+              - '.github/workflows/ci.yml'
 
   jtf:
     needs: changes
     if: needs.changes.outputs.jtf == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.7"
       # With the group ml: the trained models' tests need LightGBM. The image is built without it
@@ -99,13 +103,13 @@ jobs:
           GCP_REGION: ${{ vars.GCP_REGION }}
           GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           GCP_CI_DEV_SERVICE_ACCOUNT: ${{ vars.GCP_CI_DEV_SERVICE_ACCOUNT }}
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.7"
       - run: uv sync --frozen
       # Workload identity federation: no key is stored; GitHub's short-lived token is exchanged.
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_CI_DEV_SERVICE_ACCOUNT }}
@@ -164,12 +168,12 @@ jobs:
           GCP_REGION: ${{ vars.GCP_REGION }}
           GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           GCP_CI_DEV_SERVICE_ACCOUNT: ${{ vars.GCP_CI_DEV_SERVICE_ACCOUNT }}
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.7"
       - run: uv sync --frozen
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_CI_DEV_SERVICE_ACCOUNT }}
@@ -179,3 +183,26 @@ jobs:
       - name: Drop the run's datasets, if the tests could not
         if: always()
         run: uv run jtf ci drop
+
+  # Terraform, without the cloud: its formatting, and that every root is valid, each with the
+  # modules it uses. No plan: a plan of prod needs an account that can read everything in prod,
+  # within reach of a pull request. The owner reads the plan before every apply instead.
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+      - run: terraform fmt -check -recursive deploy
+      - name: Validate every root
+        run: |
+          for root in deploy/bootstrap deploy/terraform/envs/dev deploy/terraform/envs/prod; do
+            echo "::group::$root"
+            terraform -chdir="$root" init -backend=false -input=false
+            terraform -chdir="$root" validate
+            echo "::endgroup::"
+          done
+      - run: bash -n deploy/scripts/bootstrap.sh
