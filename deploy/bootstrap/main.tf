@@ -147,6 +147,16 @@ resource "google_service_account_iam_member" "ci_release_from_github_prod_enviro
   member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.environment/prod"
 }
 
+# The release pushes the image it built. What it may do to the jobs that run the image is granted
+# beside the jobs, in deploy/terraform/envs/prod.
+resource "google_artifact_registry_repository_iam_member" "ci_release_pushes_images" {
+  project    = var.prod_project_id
+  location   = var.region
+  repository = google_artifact_registry_repository.jtf.repository_id
+  role       = "roles/artifactregistry.writer"
+  member     = "serviceAccount:${google_service_account.ci_release.email}"
+}
+
 resource "google_billing_budget" "monthly" {
   provider        = google.billing
   billing_account = var.billing_account_id

@@ -22,6 +22,12 @@ variable "image" {
   }
 }
 
+variable "release_service_account" {
+  description = "Email of the account the release workflow runs as; it may update and run the capture jobs. Null where no release reaches this environment."
+  type        = string
+  default     = null
+}
+
 variable "capture_sources" {
   description = "Scheduled capture jobs. Key => cron schedule (Asia/Tokyo), Cloud Run task retries, and optionally the source (defaults to the key) and extra jtf arguments. Source names match `jtf sources`."
   type = map(object({

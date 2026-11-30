@@ -134,7 +134,31 @@ resource "google_cloud_run_v2_job" "capture" {
     }
   }
 
+  # gcloud, which the release updates a job with, leaves its name and version on the job
+  lifecycle {
+    ignore_changes = [client, client_version]
+  }
+
   depends_on = [google_secret_manager_secret_iam_member.fetch_reads_ping_key]
+}
+
+# The release may put a new image on the capture jobs and run one, and nothing else: it updates
+# and runs jobs, and may hand a job the capture account, which Cloud Run asks of whoever changes
+# a job that runs as it. It holds no role on the raw bucket, the warehouse or the state.
+resource "google_project_iam_member" "release_updates_jobs" {
+  count = var.release_service_account == null ? 0 : 1
+
+  project = var.project_id
+  role    = "roles/run.developer"
+  member  = "serviceAccount:${var.release_service_account}"
+}
+
+resource "google_service_account_iam_member" "release_hands_jobs_the_capture_account" {
+  count = var.release_service_account == null ? 0 : 1
+
+  service_account_id = google_service_account.fetch.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${var.release_service_account}"
 }
 
 resource "google_service_account" "scheduler" {
