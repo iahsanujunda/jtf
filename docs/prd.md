@@ -457,7 +457,7 @@ Drift and accuracy are dbt models, so the replay runner can recompute monitoring
 
 **Model health card:** one card per model on the dashboard (data fresh, inputs in range, beating the baseline, ranges calibrated), an idea borrowed from Michelangelo's model quality scores.
 
-**Dashboard:** a custom React app, built into the same image and served by a Cloud Run service that scales to zero. It never queries BigQuery: after actuals land, the evaluate asset exports the monitoring tables as JSON snapshots to Cloud Storage, one folder per day. That keeps it fast and free, makes a public link safe, and lets the dashboard show any past day exactly as it looked then. Alerts come from checks and Cloud Monitoring, not from the dashboard.
+**Dashboard:** who reads it and what each page shows is in [dashboard.md](dashboard.md): a page for the people who submit the bid and a page for those who operate the system. A custom React app, built into the same image and served by a Cloud Run service that scales to zero. It never queries BigQuery: after actuals land, the evaluate asset exports the monitoring tables as JSON snapshots to Cloud Storage, one folder per day. That keeps it fast and free, makes a public link safe, and lets the dashboard show any past day exactly as it looked then. Alerts come from checks and Cloud Monitoring, not from the dashboard.
 
 **Outside watchdog:** healthchecks.io, outside GCP. Each capture source pings its own check. Dagster pings `jtf-dagster` every 15 minutes, and its run-failure sensor sends failed runs to the same check. The publish step pings too: if the daily forecast has not landed by 09:30, 30 minutes before the gate closure, it alerts. Dagster cannot be trusted to report that Dagster has stopped.
 
@@ -485,7 +485,7 @@ The MVP comes first and stands on its own; everything else comes after, and each
 | Phase | Scope | Done when | Plan |
 | --- | --- | --- | --- |
 | 1. MVP | Capture job in prod; Dagster locally and in prod, showing every capture and the pipeline running; three sources into BigQuery; as-of layers and the time machine; solar model and baselines; F1 and F2 written up | MVP success criteria below | [docs/phase1](phase1/README.md) |
-| 2. Daily forecast in prod, monitored | Scheduled prediction with the fallback ladder and the fallback job; evaluation; drift and accuracy dbt models, the model health card and the React dashboard, live from the first prod run; a release gate with shadow runs; hosted MLflow; exports and restore drill | 7 consecutive green days with monitoring live throughout; a replayed fault scenario is flagged on the right day; restore drill passed; watchdog and fallback job tested | To be written |
+| 2. Daily forecast in prod, monitored | Scheduled prediction with the fallback ladder and the fallback job; evaluation; drift and accuracy dbt models, the model health card and the React dashboard with its two pages ([dashboard.md](dashboard.md)), live from the first prod run; a release gate with shadow runs; hosted MLflow; exports and restore drill | 7 consecutive green days with monitoring live throughout; a replayed fault scenario is flagged on the right day; restore drill passed; watchdog and fallback job tested | To be written |
 | 3. Price model | M2 live next to M1, monitored the same way | M2 skill above 0 vs persistence | To be written |
 | 4. Full | Remaining fault scenarios, AI triage evaluated on them, optimism gap, fork guide and `make init`, blog post | Full success criteria below | To be written |
 

@@ -83,7 +83,7 @@ Two faults were planted on purpose, each with its expected outcome written befor
 | [deploy/](deploy/) | Everything GCP-specific: the settings contract, Terraform, Dagster's settings |
 | [.github/workflows/](.github/workflows/) | CI and the release of the capture image |
 | [dashboard/](dashboard/) | Reserved for the dashboard; not built yet |
-| [docs/](docs/) | The design ([prd.md](docs/prd.md)), the phase plan, how a change travels, the scenario write-ups |
+| [docs/](docs/) | The design ([prd.md](docs/prd.md)), the phase plan, how a change travels, the scenario write-ups, and what the dashboard will show ([dashboard.md](docs/dashboard.md)) |
 
 Each component owns its code and its tests. `e2e_tests` covers only the guarantees that need several components together.
 
