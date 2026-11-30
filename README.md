@@ -18,14 +18,9 @@ The approach is to record time twice: when something happened, and when we could
 - **A changed value is a new version**, with its own `known_at`. Nothing is overwritten.
 - **Every read says as of when.** Features read their inputs through one macro, `as_of`, which returns the latest version known at the decision time `T`. Nothing in the pipeline reads the clock: `T` is always passed in.
 
-One slot of the grid operator's actuals, published and later corrected (the figures are an illustration):
+![One slot's value in two versions on a timeline. A forecast made on 29 June reads the first version, 4,210 MW; one made on 12 July reads the correction, 4,165 MW. Without the as-of read, both would read the correction.](docs/assets/as-of.svg)
 
-| Version | Value | `known_at` | Read by a forecast made at 09:00 on… |
-| --- | --- | --- | --- |
-| 1 | 4,210 MW | 14 June, 08:45 | 14 June and after, until version 2 |
-| 2 | 4,165 MW | 1 July, 09:30 | 2 July and after |
-
-A backtest for 15 June reads 4,210, as the forecast of that morning did, though the table now also holds 4,165.
+A backtest for 29 June reads 4,210, as a forecast of that morning would have, though the table now also holds 4,165.
 
 Care is not what keeps this true. Rules run in CI over the compiled SQL and reject a clock read, a read of a versioned table outside the macro, and a layer reading one above it.
 
@@ -44,9 +39,7 @@ Every run records its `T`, its code, its model and a fingerprint of what it read
 
 ## From source to forecast
 
-```
-capture  →  raw files  →  ODS  →  DWD  →  DWS  →  model  →  recorded runs
-```
+![The stages from capture to recorded runs. Capture and the raw files cannot be fetched again; the warehouse layers, the model and the runs can be rebuilt from the raw files. The time machine puts any past decision time in at the features.](docs/assets/pipeline.svg)
 
 | Stage | What it does | Why it is separate |
 | --- | --- | --- |
