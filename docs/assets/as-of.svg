@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="Helvetica, Arial, sans-serif" fill="#1F2937">
+  <rect width="960" height="430" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="30" y="42" font-size="20" font-weight="700">A read says as of when</text>
+  <text x="30" y="66" font-size="13" fill="#6B7280">One half-hour slot of the grid operator's actuals, published and later corrected. Each version is kept, with the moment</text>
+  <text x="30" y="84" font-size="13" fill="#6B7280">it became known. A forecast made at T reads the latest version known by T. The figures are an illustration.</text>
+
+  <!-- Axis: when it became known -->
+  <line x1="80" y1="290" x2="890" y2="290" stroke="#374151" stroke-width="1.5"/>
+  <path d="M890,290 l-9,-5 v10 z" fill="#374151"/>
+  <text x="890" y="278" font-size="12" fill="#6B7280" text-anchor="end">time</text>
+
+  <!-- Version 1: known 14 June, the latest until version 2 -->
+  <text x="190" y="150" font-size="13" font-weight="700">Version 1 · 4,210 MW</text>
+  <text x="190" y="167" font-size="12" fill="#6B7280">known_at 14 June, 08:45: the capture that first held it</text>
+  <rect x="190" y="176" width="390" height="16" rx="4" fill="#F3F7FC" stroke="#9DB4D3" stroke-width="1.5"/>
+  <line x1="190" y1="192" x2="190" y2="290" stroke="#9DB4D3" stroke-width="1.5"/>
+  <circle cx="190" cy="290" r="4" fill="#4B6A91"/>
+  <text x="190" y="312" font-size="12" fill="#6B7280" text-anchor="middle">14 June</text>
+
+  <!-- Version 2: the correction, known 1 July -->
+  <text x="580" y="218" font-size="13" font-weight="700">Version 2 · 4,165 MW</text>
+  <text x="580" y="235" font-size="12" fill="#6B7280">known_at 1 July, 09:30: the correction</text>
+  <rect x="580" y="244" width="300" height="16" rx="4" fill="#F3F7FC" stroke="#9DB4D3" stroke-width="1.5"/>
+  <line x1="580" y1="260" x2="580" y2="290" stroke="#9DB4D3" stroke-width="1.5"/>
+  <circle cx="580" cy="290" r="4" fill="#4B6A91"/>
+  <text x="580" y="312" font-size="12" fill="#6B7280" text-anchor="middle">1 July</text>
+
+  <!-- Decision time 1: reads version 1, the latest known by then -->
+  <line x1="530" y1="118" x2="530" y2="290" stroke="#B7791F" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <circle cx="530" cy="184" r="5" fill="#B7791F"/>
+  <text x="530" y="110" font-size="12" font-weight="700" fill="#B7791F" text-anchor="middle">T = 29 June, 09:00</text>
+  <text x="530" y="312" font-size="12" fill="#B7791F" text-anchor="end">reads 4,210</text>
+
+  <!-- Decision time 2: reads version 2 -->
+  <line x1="836" y1="118" x2="836" y2="290" stroke="#B7791F" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <circle cx="836" cy="252" r="5" fill="#B7791F"/>
+  <text x="836" y="110" font-size="12" font-weight="700" fill="#B7791F" text-anchor="middle">T = 12 July, 09:00</text>
+  <text x="836" y="312" font-size="12" fill="#B7791F" text-anchor="end">reads 4,165</text>
+
+  <!-- What the leak would be -->
+  <rect x="80" y="344" width="810" height="58" rx="6" fill="#FDF6EC" stroke="#D9B77E" stroke-width="1.5"/>
+  <text x="96" y="367" font-size="13" font-weight="700">Without it, every T reads 4,165</text>
+  <text x="96" y="387" font-size="12" fill="#6B7280">A table of history holds only the corrected value. A backtest for 29 June would then use a figure nobody had that morning.</text>
+</svg>
