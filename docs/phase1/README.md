@@ -13,7 +13,7 @@ This is the working plan for phase 1 and is meant to be complete on its own. The
 5. M1 beats the strongest baseline, the seven-day mean scaled by the forecast (skill above 0), in the rolling backtest on daylight slots, with P10–P90 coverage reported; it is compared with TEPCO's forecast over whatever capture period exists, stated as such
 6. F2 (lookahead leak) and F1 (late weather) are written up in [docs/scenarios](../scenarios/)
 7. The root README explains the approach and gives an honest status. Results stay where they can carry their period and fidelity, in the notebooks and the progress doc: the numbers change with every model, the approach does not
-8. Nothing account-specific is hard-coded: project IDs, region, billing account and GitHub repo are Terraform variables, and both projects were set up through `make bootstrap`. The fork guide comes in phase 4
+8. Nothing account-specific is hard-coded: project IDs, region, billing account and GitHub repo are Terraform variables, and `make bootstrap` sets up both projects from them (ours were set up by the same Terraform before the command existed; its first run on an empty account is proven with the fork guide). The fork guide comes in phase 4
 
 ## Scope
 
@@ -284,7 +284,7 @@ Each write-up uses the [template](../scenarios/README.md), with the expected out
 
 | Workflow | Phase-1 contents |
 | --- | --- |
-| `ci.yml` (PRs) | One job per component, each only when its folder changes: `jtf` (ruff, unit tests, `dagster definitions validate`), `warehouse` (unit tests, an empty `dbt build` and the SQL rules, in a PR dataset that reads no real data), `deploy` (`terraform validate` and `plan`); `e2e_tests` when `jtf/` or `warehouse/` changes |
+| `ci.yml` (PRs) | One job per component, each only when its folder changes: `jtf` (ruff, unit tests, `dagster definitions validate`), `warehouse` (unit tests, an empty `dbt build` and the SQL rules, in a PR dataset that reads no real data), `deploy` (`terraform fmt -check` and `terraform validate`, without the cloud); `e2e_tests` when `jtf/` or `warehouse/` changes |
 | `release.yml` (merge to `main`) | After approval: build the image once, push it to Artifact Registry, try it on one capture job, put it on the rest by digest, and move the registry's tag `prod`, from which prod's Terraform reads the image ([workflows](../../.github/workflows/README.md#the-release)). The orchestrator runs from a checkout in this phase, not from the image |
 
 **Repo skeleton:** Python 3.12; a uv workspace with the root `pyproject.toml` as its root and `jtf/` as its member, each component owning its tests (see the PRD's code and test ownership); `jtf` CLI (Typer); `dagster`, `dagster-webserver`, `dagster-dbt`, `dagster-postgres`, `dagster-docker`, `dagster-gcp`; ruff and pytest; one Dockerfile whose image serves the capture job, the Dagster code location and runs; Makefile for `setup`, `lint`, `test`, `dev` (starts `dagster dev`). Local work authenticates with `gcloud auth application-default login`.
