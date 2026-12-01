@@ -61,7 +61,7 @@ dagster:
 	$(WITH_MAIN) uv run jtf warehouse ensure
 	$(WITH_MAIN) DAGSTER_HOME=$(CURDIR)/.dagster uv run --group ml dagster dev -m jtf.orchestration.definitions
 
-# Pull main into the checkout Dagster runs from, with no run in between (see AGENTS.md)
+# Pull main into the checkout Dagster runs from, with no run in between (see docs/workflow.md)
 dagster-update:
 	$(WITH_MAIN) uv run jtf dagster update
 

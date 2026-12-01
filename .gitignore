@@ -99,7 +99,6 @@ CLAUDE.local.md
 .dagster/
 .tmp_dagster_home_*/
 
-# Personal working notes for coding agents; CLAUDE.md only imports AGENTS.md
-AGENTS.md
+# A personal CLAUDE.md; the shared rules for agents are in AGENTS.md, which is committed
 CLAUDE.md
 .claude
