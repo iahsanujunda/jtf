@@ -73,6 +73,7 @@ Who reads the dashboard and what each page is for: [dashboard.md](../../dashboar
 
 ## Progress
 
+- **2026-12-05, night.** `changes.md` written: a seed for the capture schedule, five `ads_dash_*` tables, the export with its list of fields, the app's layout and its small server, the Terraform module and two release jobs, the tests by file, and five pull requests in order. Two things it had to settle: a capture not yet seen is `pending` in the table and becomes due or missed in the export, which is given its time, since no model reads the clock; and the store gains an overwriting `put` for snapshots only.
 - **2026-12-05, night.** Approved: the six questions about serving and release take their defaults (D12 to D17). Next: `changes.md`.
 - **2026-12-05, evening.** The screens are settled: no explainer copy, the rule defined in a tooltip, the daily chart as one bar a day. Left before Approved: the open questions about how it is served and released (Q1 to Q3, Q7 to Q9), each with its default.
 - **2026-12-05, later.** Settled from the board with the owner: a card's colour means its state; a day is drawn as half-hour blocks from low to high with the forecast and the actual as bars, no lines; no yen until imbalance prices are examined. The board redrawn to match, on the units the data supports.
@@ -82,5 +83,4 @@ Who reads the dashboard and what each page is for: [dashboard.md](../../dashboar
 ## Index
 
 - [mockups/](mockups/README.md): the board, its captures, how they were made and what it asks
-
-To come: `changes.md`.
+- [changes.md](changes.md): before, after, tests and departures

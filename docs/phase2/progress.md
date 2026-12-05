@@ -8,12 +8,12 @@
 | --- | --- |
 | The plan | **Drafted on 2026-12-04**, on branch `phase2-plan`, not committed. Agreed so far: Dagster stays; the dashboard is public and grows with every step, its foundation first; how a step is worked. Still open: the decisions marked so in its [Decisions](README.md#decisions) |
 | 0. Phase 1's follow-ups | Not started. Due now: the weather models' real delay (a notebook) and the healthchecks.io settings |
-| 1. [The dashboard's foundation](01-dashboard-foundation/README.md) | **Approved on 2026-12-05.** The screens were settled from the [mockup board](01-dashboard-foundation/mockups/board.png) in a day of review with the owner: cards coloured only by state, a day as half-hour blocks, no yen, no explainer copy, the daily chart as one bar a day; serving and release as proposed (17 decisions in its README). Next: its `changes.md`, then the build |
+| 1. [The dashboard's foundation](01-dashboard-foundation/README.md) | **Approved on 2026-12-05.** The screens were settled from the [mockup board](01-dashboard-foundation/mockups/board.png) in a day of review with the owner: cards coloured only by state, a day as half-hour blocks, no yen, no explainer copy, the daily chart as one bar a day; serving and release as proposed (17 decisions in its README). Its [changes doc](01-dashboard-foundation/changes.md) is written, for the owner to read; then the build, in five pull requests |
 | 2 to 9 | Not started |
 
 ## Next
 
-1. Step 1: `changes.md` (before, after, tests by file), read by the owner; then the build, in small pull requests: tables, export, app on fixtures, service, real data
+1. Step 1: the owner reads [changes.md](01-dashboard-foundation/changes.md); then the first pull request of the build, the capture schedule's seed and the five `ads_dash_*` tables
 2. A notebook on imbalance prices: what a miss cost in the backtest months, whether the forecast still beats the rule in yen, how late and how often the prices change. Yen returns to the page only after it. To be briefed first
 3. The plan's remaining open decisions, the first being how the rule "no forecast in prod without its monitoring" is kept
 4. The plan's status line changes from draft once its open decisions are settled
@@ -21,7 +21,8 @@
 
 ## Waiting on you
 
-- Whether to commit what is on branch `phase2-plan` and open its pull request: nothing is committed, and `make lint` and `make test` have not been run on it
+- [Pull request #59](https://github.com/iahsanujunda/jtf/pull/59), the plan and step 1's docs: to read and merge
+- Step 1's changes doc: say where it is wrong before the build starts
 - The plan's open decisions
 - healthchecks.io: cron `40 9 1 * *`, Asia/Tokyo, 30 minutes' grace for `jtf-tepco-demand-outlook-recapture`; check that `jtf-tepco-actuals-recapture` resumed on 1 December and that `jtf-meti-fit-capacity` has its cron (`45 8 * * *`, 15 minutes)
 - Dev's old tables: dropped on your word, after 2026-12-13
