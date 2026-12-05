@@ -39,6 +39,23 @@ Read the plan's paragraph for the layer first: units and names come from the pla
 
 Labels and outcomes are dbt models and predictions are appended by `jtf.ml` under a run ID ([ads](../warehouse/dbt/models/ads/README.md), [ml](../jtf/src/jtf/ml/README.md)); so far there is one model, the persistence baseline. Training, model versions and their release are step 7's to settle.
 
+## A step of a phase (new)
+
+From phase 2 on, each step of a phase's plan is worked in a folder of its own, `docs/phase<N>/NN-name/` ([the loop in full](phase2/README.md#how-a-step-is-worked)):
+
+1. Its `README.md` is written as *Proposed*: goal, success criteria that say how each is checked, out of scope, numbered decisions, open questions each with a default. Research is a numbered notebook, as for a new source
+2. The questions that block building are settled, and it is *Approved*
+3. `changes.md` says what the code is before and what it will be after, with the tests by file. While building, what was built differently goes under its *Departures*; the plan is not rewritten to match
+4. It is *Built* when it is live, the departures are recorded and the docs that describe today are true again
+
+## A screen (new)
+
+- **A mockup first:** a throwaway prototype on fixture snapshots, captured at phone and desktop sizes on one board in the step's `mockups/`, today beside after. The design is settled from the board; the prototype is never committed
+- **No explainer copy:** a page holds labels, units, legends and a state's reason. A chart that needs a sentence to be read is changed, not captioned
+- **The dashboard formats, it never computes:** every figure on a page is a column of an `ads_dash_*` table, exported in the day's snapshot
+- **It can read only its snapshots:** nothing is added to the service's account, and a new field reaches a snapshot only by being listed in the export's test
+- **A release is looked at on its preview address** before it takes the public's traffic; captures of the built screen go beside its mockup
+
 ## Before every commit (settled)
 
 - **`make lint` and `make test`, whatever the change touches**, notebooks and docs included: CI runs only on the paths its filter lists. Add `make rules` when the warehouse changes
@@ -53,7 +70,7 @@ Labels and outcomes are dbt models and predictions are appended by `jtf.ml` unde
    - A changed model rebuilds only when one of its inputs updates, so materialize it and what reads it in the UI (not a run's assets, `ads/ads_ml_prediction_solar` and `ml/solar_backtest_metrics`: materializing them makes a model run, not a rebuild), then look at its rows, not only its checks: a table that is consistently behind passes every check of it agreeing with itself
    - A new asset or check shows in the UI
    - A change to the daily chain is confirmed by the next morning's run: captures at 08:45, one ODS run, one run of the models, every check green
-4. **Dagster in prod, backfills after a release, rollback** (not yet): Dagster runs on one laptop in this phase. The PRD's [development and release workflow](prd.md#development-and-release-workflow) holds the target
+4. **Dagster in prod, backfills after a release, rollback** (not yet): Dagster runs on one laptop until the pipeline runs autonomously, which is [phase 2](phase2/README.md)'s aim. The PRD's [development and release workflow](prd.md#development-and-release-workflow) holds the target
 
 ## When something fails (settled)
 

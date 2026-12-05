@@ -1,14 +1,15 @@
 # jepx-tokyo-forecast
 
-Day-ahead forecasts of Tokyo-area solar output and JEPX prices from public data, on GCP. Point-in-time correctness and the time machine are the core. Design: [docs/prd.md](docs/prd.md); the current phase's plan: [docs/phase1/README.md](docs/phase1/README.md).
+Day-ahead forecasts of Tokyo-area solar output and JEPX prices from public data, on GCP. Point-in-time correctness and the time machine are the core. Design: [docs/prd.md](docs/prd.md). Each phase has a plan and a progress doc of its own, in `docs/phase<N>/`.
 
-**Picking up the work:** read [docs/phase1/progress.md](docs/phase1/progress.md) first. It says where things stand, what comes next and what is waiting on whom, with dates. Update it at the end of every working session.
+**Picking up the work:** read the newest phase's progress doc first. It says where things stand, what comes next and what is waiting on whom, with dates. Update it at the end of every working session, and a step's own README as its work moves: its status, a dated progress entry, a decision as the next number, a departure from its changes doc as it happens.
 
 ## How work is done here
 
 - **How a change travels is [docs/workflow.md](docs/workflow.md)**, the standard for everyone, people and agents. This file adds what agents need; where the two differ, follow the workflow doc and say so
+- **Keep the docs that describe today true, in the same pull request.** A component's README says how it works now: a change that makes one false corrects it. A phase's plan and a step's changes doc say what was intended and are not rewritten to match the build; what was built differently is recorded as a departure
 - **Explore, then build.** A new source or layout is explored in a numbered notebook in `notebooks/` first, with Step / Observed / Source / Learned → design commentary, every claim about a source linked and quoted (translated from Japanese), and a discrepancies section. Commentary is written after reading the outputs. Steps stay in the order they were taken, an attempt that misled included and run: the notebook is read to follow how the answer was reached. A notebook is a research note: it ends with **What this exploration made known** (a *We assumed / We found / So* table) and, where there is any, **Still open**. It never asks for decisions; a disagreement with a "So" is talked through, the notebook rewritten, and the PRD and plan updated to match. The findings are then translated into production code; the notebook stays as the record of why
-- **Exploration graduates into the pipeline; it is never rewritten.** Facts and time (DWD, `known_at`, `as_of`) come first, with tests; then a walking skeleton runs end to end with the simplest content; from notebook 05 on, notebooks read the dbt models through `as_of`, and a feature that earns its place becomes a DWS model. No feature logic in pandas. See the plan's [Order of work](docs/phase1/README.md#order-of-work) and [From exploration to production](docs/phase1/README.md#from-exploration-to-production)
+- **Exploration graduates into the pipeline; it is never rewritten.** Facts and time (DWD, `known_at`, `as_of`) come first, with tests; then a walking skeleton runs end to end with the simplest content; from notebook 05 on, notebooks read the dbt models through `as_of`, and a feature that earns its place becomes a DWS model. No feature logic in pandas.
 - **Parser before orchestrator.** A parser is proven on every raw file with `jtf parse`, then added to Dagster by listing its table in `ORCHESTRATED` (`jtf/src/jtf/orchestration/ods.py`)
 - **Capture runs outside Dagster** (one Cloud Run job per source); everything that can be rebuilt from raw files runs in Dagster. Assets are thin wrappers over `jtf` functions
 - **The main checkout is Dagster's deployment: work in worktrees, and bring it up to `main` only with `make dagster-update`.** Dagster reads its asset graph at a reload but dbt's SQL at every run, so any change to the tree without a reload runs new SQL on the old graph; the command stops the sensors, waits for running runs, pulls and reloads. After a merge that changes models, check in the data that they were rebuilt
@@ -35,4 +36,4 @@ Day-ahead forecasts of Tokyo-area solar output and JEPX prices from public data,
 
 ## Commands
 
-`make setup`, `make test`, `make lint`, `make dagster`. Parse by hand: `set -a; . ./.env; set +a; uv run jtf parse --source S --from YYYY-MM-DD`. More in [docs/phase1/progress.md](docs/phase1/progress.md#how-to).
+`make setup`, `make test`, `make lint`, `make dagster`. Parse by hand: `set -a; . ./.env; set +a; uv run jtf parse --source S --from YYYY-MM-DD`.

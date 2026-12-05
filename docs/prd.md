@@ -287,7 +287,7 @@ deploy/
 | dev | Laptop + GCP dev project | Where a change is built and tried: a worktree's builds in datasets of its own, reading prod's parsed rows; `jtf` commands for one-off steps; CI runs dbt and integration tests there through Workload Identity Federation. Nothing that is kept lives here | Terraform `envs/dev` |
 | prod | GCP prod project | Every asset the project produces: the raw files, the warehouse, every recorded run, the trained models' files. Capture and fallback jobs on Cloud Run; Dagster, MLflow and the dashboard | Terraform `envs/prod` |
 
-In phase 1 the orchestrator runs on a laptop, from a clean checkout of `main`, and writes the warehouse in prod; it is the only writer besides the capture jobs. The hosting described above (a VM and Cloud SQL for Dagster) was not built: no machine is to be managed by hand, and Dagster's home in the cloud is designed again in the next phase, starting from a daemon started on demand as a Cloud Run job.
+In phase 1 the orchestrator runs on a laptop, from a clean checkout of `main`, and writes the warehouse in prod; it is the only writer besides the capture jobs. The hosting described above (a VM and Cloud SQL for Dagster) was not built: no machine is to be managed by hand, and how the pipeline runs autonomously is designed in the next phase, starting from a daemon started on demand as a Cloud Run job.
 
 - No staging: replays and shadow runs write to their own datasets in prod, which covers what a staging copy would test
 - One MLflow server, in prod, serves both environments. Dev runs log under `dev/` experiments, and only the release workflow may move the `production` alias
@@ -485,7 +485,7 @@ The MVP comes first and stands on its own; everything else comes after, and each
 | Phase | Scope | Done when | Plan |
 | --- | --- | --- | --- |
 | 1. MVP | Capture job in prod; Dagster locally and in prod, showing every capture and the pipeline running; three sources into BigQuery; as-of layers and the time machine; solar model and baselines; F1 and F2 written up | MVP success criteria below | [docs/phase1](phase1/README.md) |
-| 2. Daily forecast in prod, monitored | Scheduled prediction with the fallback ladder and the fallback job; evaluation; drift and accuracy dbt models, the model health card and the React dashboard with its two pages ([dashboard.md](dashboard.md)), live from the first prod run; a release gate with shadow runs; hosted MLflow; exports and restore drill | 7 consecutive green days with monitoring live throughout; a replayed fault scenario is flagged on the right day; restore drill passed; watchdog and fallback job tested | To be written |
+| 2. Daily forecast in prod, monitored | The system runs autonomously: scheduled prediction with the fallback ladder and the fallback job; evaluation; drift and accuracy dbt models, the model health card and the React dashboard with its two pages ([dashboard.md](dashboard.md)), live from the first prod run; a release gate with shadow runs; hosted MLflow; exports and restore drill | 7 consecutive green days with monitoring live throughout; a replayed fault scenario is flagged on the right day; restore drill passed; watchdog and fallback job tested | [docs/phase2](phase2/README.md), a draft |
 | 3. Price model | M2 live next to M1, monitored the same way | M2 skill above 0 vs persistence | To be written |
 | 4. Full | Remaining fault scenarios, AI triage evaluated on them, optimism gap, fork guide and `make init`, blog post | Full success criteria below | To be written |
 
@@ -498,7 +498,7 @@ The MVP succeeds if the solar model beats persistence in an as-of backtest and t
 **Success criteria**
 
 - [ ] MVP: the capture job running daily; Dagster in prod showing every capture and the pipeline running on new data; three sources parsed into as-of layers in dev BigQuery with the `jtf` commands; the time machine passing its determinism and future-poison tests; M1 skill above 0 vs persistence and compared with TEPCO's forecast; F1 and F2 written up; README explains the design. The detailed checks are in the [phase 1 plan](phase1/README.md#done-when)
-- [ ] Daily forecast in prod: 7 consecutive green days; a restore drill passed; the outside watchdog and the fallback job tested
+- [ ] Daily forecast in prod: published autonomously, 7 consecutive green days; a restore drill passed; the outside watchdog and the fallback job tested
 - [ ] Full: M2 live; all thirteen scenarios written up; AI triage evaluated on the scenarios; optimism gap measured; the dev project rebuilt from nothing using only the fork guide; blog post published
 
 **Risks**
