@@ -82,7 +82,9 @@ A new package, `jtf/src/jtf/dash/`, and a command, `jtf dash export --at <time>`
 ```python
 SECTIONS = {
     "captures": Section(version=1, table="ads_dash_capture_day", fields=(...)),
-    "score":    Section(version=1, tables={"cards": ..., "days": ..., "sky": ..., "slots": ...}, fields={...}),
+    "score": Section(
+        version=1, tables={"cards": ..., "days": ..., "sky": ..., "slots": ...}, fields={...}
+    ),
 }
 ```
 
