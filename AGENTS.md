@@ -1,8 +1,8 @@
 # jepx-tokyo-forecast
 
-Day-ahead forecasts of Tokyo-area solar output and JEPX prices from public data, on GCP. Point-in-time correctness and the time machine are the core. Design: [docs/prd.md](docs/prd.md); the current phase's plan: [docs/phase1/README.md](docs/phase1/README.md).
+Day-ahead forecasts of Tokyo-area solar output and JEPX prices from public data, on GCP. Point-in-time correctness and the time machine are the core. Design: [docs/prd.md](docs/prd.md); the current phase's plan: [docs/phase2/README.md](docs/phase2/README.md), a draft whose steps are each worked in a folder of their own; phase 1's: [docs/phase1/README.md](docs/phase1/README.md).
 
-**Picking up the work:** read [docs/phase1/progress.md](docs/phase1/progress.md) first. It says where things stand, what comes next and what is waiting on whom, with dates. Update it at the end of every working session.
+**Picking up the work:** read [docs/phase2/progress.md](docs/phase2/progress.md) first. It says where things stand, what comes next and what is waiting on whom, with dates. Update it at the end of every working session. What runs where, the known issues, the lessons and the how-to are still in [phase 1's progress doc](docs/phase1/progress.md).
 
 ## How work is done here
 

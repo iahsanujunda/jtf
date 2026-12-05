@@ -104,5 +104,9 @@ Until imbalance prices are in, the yen figures come from the price-weighted stan
 ## Still open
 
 - Whether *How we did* is a view of the bidder's page or a page of its own, for a reader who manages but doesn't bid.
-- Who can open each page: the PRD allows the dashboard to be public, since it serves public data from snapshots; the operator's page may need to be private.
-- Whether imbalance prices are captured in phase 2 or the stand-in ships first.
+
+Settled since this brief was written, in [phase 2's plan](phase2/README.md#the-dashboard) and [its first step](phase2/01-dashboard-foundation/README.md):
+
+- **Who can open it:** everyone, both pages, with no login; the dashboard can read nothing but its own snapshots.
+- **It is built a section at a time,** with each step of the pipeline, its foundation first.
+- **How the screens look** is settled on each step's mockup board, and differs from the sketches above where a board decided otherwise: no explanatory copy on the page, a day drawn as half-hour blocks, and no figure in yen until imbalance prices have been examined in a notebook.

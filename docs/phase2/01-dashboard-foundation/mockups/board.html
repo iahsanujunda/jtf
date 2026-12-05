@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The dashboard's foundation: mockups</title>
+<style>
+body{margin:0;background:#1b2a2d;color:#F6F5EA;font:14px/1.5 system-ui,sans-serif;padding:40px;width:2360px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:20px;margin:48px 0 4px;border-top:1px solid #3a4a4c;padding-top:28px}p{margin:0 0 16px;color:#b9c2b0;max-width:1100px}
+.row{display:flex;gap:32px;align-items:flex-start}.row figure{margin:0}.row img{display:block;border-radius:8px;box-shadow:0 6px 30px #0008}
+figcaption{font:12px ui-monospace,monospace;color:#b9c2b0;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.d img{width:1440px}.p img{width:412px}.b img{width:660px}.bp img{width:380px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw div{width:150px;border-radius:6px;padding:44px 10px 8px;font:12px ui-monospace,monospace}
+.today{width:412px;height:300px;border:1.5px dashed #5b6b6c;border-radius:8px;display:grid;place-items:center;color:#8d9a92;text-align:center}
+</style></head><body>
+<h1>The dashboard's foundation: mockups</h1>
+<p>Step 1 of phase 2. Captures of a throwaway prototype on fixtures cut from real rows on 5 December 2026. Today there is no dashboard, so every screen is new.</p>
+
+<h2>Bidder's page: How we did</h2>
+<p>From the backtest on the months held back from every choice, and labelled so. A miss is shown in megawatts and as a share of capacity, never in yen: what a miss costs depends on imbalance prices, which are not captured yet.</p>
+<div class="row"><figure class="d"><figcaption>After · desktop 1440</figcaption><img src="after-how-we-did-desktop.png"></figure>
+<figure class="p"><figcaption>After · phone (Pixel 7)</figcaption><img src="after-how-we-did-phone.png"></figure>
+<figure><figcaption>Today</figcaption><div class="today">No dashboard exists.<br>These figures live in MLflow<br>and in notebooks.</div></figure></div>
+
+<h2>Operator's page: Captures</h2>
+<p>One row per source, one square per day. A status is never colour alone: late and missed carry a mark, and every square names its status on hover or focus.</p>
+<div class="row"><figure class="d"><figcaption>After · desktop 1440</figcaption><img src="after-captures-desktop.png"></figure>
+<figure class="p"><figcaption>After · phone (Pixel 7)</figcaption><img src="after-captures-phone.png"></figure>
+<figure><figcaption>Today</figcaption><div class="today">Dagster's UI on one machine,<br>and healthchecks.io.</div></figure></div>
+
+<h2>The daily chart: A was chosen</h2>
+<p>A: one bar a day, how much closer the forecast was than the rule. B, both misses side by side, shows how hard a day was but answers the page's question only by comparing sixty bars.</p>
+<div class="row"><figure><figcaption>A · closer than the rule · desktop</figcaption><img src="daily-closer-desktop.png" style="width:1150px"></figure><figure class="p"><figcaption>A · phone</figcaption><img src="daily-closer-phone.png" style="width:380px"></figure></div>
+<div class="row" style="margin-top:24px"><figure><figcaption>B · both misses · desktop</figcaption><img src="daily-both-desktop.png" style="width:1150px"></figure><figure class="p"><figcaption>B · phone</figcaption><img src="daily-both-phone.png" style="width:380px"></figure></div>
+
+<h2>A day, half hour by half hour</h2>
+<p>One block per half hour, the unit a bid is made in: each block runs from the low value to the high one, with the forecast as a bar across it. What happened is a darker bar: inside the block when the range held, joined to it by a stem when it did not. No lines: under the blocks, on the same time axis, how much closer than the simple rule each half hour was. Any day of the chart above can be picked.</p>
+<div class="row"><figure class="d"><figcaption>Desktop</figcaption><img src="blocks-desktop.png" style="width:1150px"></figure><figure class="p"><figcaption>Phone</figcaption><img src="blocks-phone.png" style="width:380px"></figure></div>
+
+<h2>A term is defined where it is used</h2>
+<p>"Best simple rule" is marked wherever it names a figure; its definition shows on hover, focus or tap.</p>
+<div class="row"><figure><figcaption>Desktop, hovered</figcaption><img src="term-desktop.png" style="width:760px"></figure><figure class="p"><figcaption>Phone, tapped</figcaption><img src="term-phone.png" style="width:412px"></figure></div>
+
+<h2>A card says when its figure needs a look</h2>
+<p>Cards are neutral. When a figure should be checked before it is relied on, the whole card changes, with words as well as colour. Shown here with an invented value, 71.4%, under the 80% a range aims for.</p>
+<div class="row"><figure><figcaption>Illustration</figcaption><img src="card-states-desktop.png" style="width:1150px"></figure></div>
+
+<h2>Colours and what each one does</h2>
+<p>The owner's five, and the steps derived from them. Series and status colours pass the colour-blindness, lightness and contrast checks against the card.</p>
+<div class="sw">
+<div style="background:#C5C392;color:#0D1F22">page<br>#C5C392</div><div style="background:#F6F5EA;color:#0D1F22">card<br>#F6F5EA</div><div style="background:#0D1F22;border:1px solid #3a4a4c">ink, header, actual<br>#0D1F22</div>
+<div style="background:#264027">footer<br>#264027</div><div style="background:#EC7505;color:#0D1F22">accent, range wash<br>#EC7505</div><div style="background:#D96A00">series: ours<br>#D96A00</div>
+<div style="background:#1B74C4">series: best simple rule<br>#1B74C4</div><div style="background:#B8478F">series: TEPCO (later)<br>#B8478F</div>
+<div style="background:#3F7D4A">status: good<br>#3F7D4A</div><div style="background:#C99A1A;color:#0D1F22">status: late<br>#C99A1A</div><div style="background:#8C271E">status: missed<br>#8C271E</div>
+</div>
+</body></html>
