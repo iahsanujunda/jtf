@@ -30,7 +30,7 @@ Each test was seen to fail with the logic it guards removed (2026-11-18): fideli
 
 ## The test world
 
-A window of real raw files in [world/raw](world/raw), made from the raw bucket by [world/make_world.py](world/make_world.py) and loaded through the parsers into a CI prefix, then built by dbt with the window's variables (`first_target_day`, `sun_first_day`, `sun_last_day`). It is target days 15 to 19 November 2026, decided at 09:00 JST on the 14th to the 18th: the real seam at capture start.
+A window of real raw files in [world/raw](world/raw), made from the raw bucket by [world/make_world.py](world/make_world.py) and loaded through the parsers into a CI prefix, then built by dbt with the window's variables (`first_target_day`, `sun_first_day`, `sun_last_day`). It is target days 15 to 19 November 2026, decided at 09:00 JST on the 14th to the 18th: the real seam at capture start. The files are the sources' own, some of them cut; their credits and conditions are in [ATTRIBUTION.md](../ATTRIBUTION.md).
 
 **What the spike found** (2026-11-18, the files uncut, in a scratch prefix):
 

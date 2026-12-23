@@ -85,7 +85,7 @@ The same loop for every step, taken from practice on another project and kept li
 | The real delay of each weather model: Single Runs fetched again for the days since capture start, matched against the 08:45 captures. If the delays allow, the live run reads a fresher model run (feeds step 4) | A notebook | Now: due early December |
 | The first captured capacity release (end of June 2026): `basis = captured`, `known_at` at the first fetch holding both files, no rule-dated release moved | A check query | By mid-December |
 | The 10:00 gate closure read in JEPX's trading guide itself: the 09:00 decision time rests on secondary sources | A notebook section, quoted | Before step 6 |
-| Data terms: TEPCO's and JEPX's read; an attribution section in the README (Open-Meteo's CC BY 4.0 requires one); a LICENSE file, Apache-2.0 or MIT | A pull request; the license is the owner's choice | Before the dashboard's address is shared: with step 1 |
+| Data terms: read on 2026-12-23 for all four sources, with their credits and conditions in [ATTRIBUTION.md](../../ATTRIBUTION.md). Left: the sources' rules on links, and a LICENSE file, Apache-2.0 or MIT | The owner's choices | Before the dashboard's address is shared: with step 1 |
 | healthchecks.io: cron and grace for `jtf-tepco-demand-outlook-recapture`; `jtf-tepco-actuals-recapture` resumed; `jtf-meti-fit-capacity` has its cron | Owner | Now |
 | Dev's old tables (`ods`, `dev_*`) dropped | On the owner's word | After 2026-12-13 |
 | Two worktrees of merged branches, about forty merged branches, MLflow's doubled `mean_7d` entry | Owner, or on the owner's word | When convenient |
@@ -188,7 +188,7 @@ Who reads it and what each page shows is in [dashboard.md](../dashboard.md). Wha
 
 **The dashboard formats, it never computes.** Every figure on a page is a column of an `ads_dash_*` table: no arithmetic on snapshot fields, no totals from the rows on screen. A number two pages could show differently is computed once, in SQL, where the time machine can replay it.
 
-**Before its address is shared:** TEPCO's and JEPX's data terms read, and the attribution Open-Meteo's licence requires on the page (step 0).
+**Before its address is shared:** the credits of [ATTRIBUTION.md](../../ATTRIBUTION.md) on the page, beside the figures or one link away, as the sources' terms require (step 0).
 
 ## Model release
 

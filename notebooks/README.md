@@ -22,4 +22,6 @@ Exploration only. No feature logic lives here: a feature worth keeping moves int
 | [15_do_tepco_actuals_change](15_do_tepco_actuals_change.ipynb) | `dwd_tepco_actuals`, every version; every raw copy of TEPCO's monthly actuals and of the demand outlook's archives in the prod raw bucket (read-only), cached in `data/raw-cache/` | Whether published actuals change afterwards: none did in 38,700 row-days across all 18 columns, at ages up to 60 days; a month's file is appended to and final when the month closes; what the files' modification dates really said; two archives the first monthly re-capture stored that hold no change; labels stay the latest values |
 | From 16 on | The dbt models in dev BigQuery, read through `as_of`; MLflow runs | Feature and model exploration on top of the pipeline: a feature that earns its place becomes a DWS model, so its logic lives only in dbt |
 
+The saved outputs show values from the project's data sources. Their credits and conditions are in [ATTRIBUTION.md](../ATTRIBUTION.md).
+
 Run them with the notebook dependencies: `uv sync --group notebook`, then pick the `.venv` kernel in VS Code or Jupyter.
