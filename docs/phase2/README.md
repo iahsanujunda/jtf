@@ -60,7 +60,7 @@ Each step is worked in a folder of its own, `docs/phase2/NN-name/`, as [How a st
 
 The order follows one rule: after every step something new is usable, and visible on the dashboard.
 
-1. **Step 10** before everything, though it came last: captures are being lost, and a file not taken on its day can't be taken later
+1. **Step 10** is split around step 1, though it came last: its catch-up first, since the warehouse stands still without it; its network after the dashboard has a public address, which the message to TEPCO is to carry. Until then the TEPCO sources are captured from the laptop
 2. **Step 0** runs beside everything else: most of it waits on the calendar or on the owner, and none of it blocks
 3. **Step 1** first of the planned steps: every later step ends by adding a section to the dashboard, so its foundation has to exist. It needs nothing that isn't built: phase 1 already produces what its first two sections show. Until step 2 it updates only when the laptop is on, and each page says when its data was exported
 4. **Step 2** next, because every later step runs on its answer. The parse made safe to run twice comes before the spike: every option needs it, and so does the fallback job
