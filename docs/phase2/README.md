@@ -54,17 +54,19 @@ Each step is worked in a folder of its own, `docs/phase2/NN-name/`, as [How a st
 | 7 | **Model release** | A durable home for training records and model files; `deploy/models.yaml` and the pointer; the gate; a shadow run beside the live one; monthly retraining; a tuned candidate sent through all of it; a rollback | Operator's page: the candidate beside the live model | The candidate is promoted or refused by the gate with its reasons recorded; a rollback restores the earlier model's forecasts the next morning |
 | 8 | **Backups and the restore drill** | A daily copy of the raw bucket into another project; exports of whatever state steps 2 and 7 introduced; the restore runbook, run once | Operator's page: when the last backup was made | The drill restores into scratch and the restored copy equals the original |
 | 9 | **Imbalance prices** (if in this phase: see [decisions](#decisions)) | A notebook on the source and its corrections; capture, parser, DWD with versions | Bidder's page: the true cost in place of the stand-in | The yen figures marked *settled* where the price is final, *provisional* elsewhere |
+| 10 | **[An address TEPCO accepts for the capture jobs](10-tepco-capture-address/README.md)** (not planned: TEPCO refuses the jobs since 2026-12-20) | The TEPCO jobs leave through a network of their own with one reserved address; the captures lost are recorded and the warehouse caught up | Nothing new: *Captures* shows the gap when it is built | Seven days of TEPCO captures with none taken by hand; every lost capture a row of `dim_missed_captures` |
 
 ### Order of work
 
 The order follows one rule: after every step something new is usable, and visible on the dashboard.
 
-1. **Step 0** runs beside everything else: most of it waits on the calendar or on the owner, and none of it blocks
-2. **Step 1** first: every later step ends by adding a section to the dashboard, so its foundation has to exist. It needs nothing that isn't built: phase 1 already produces what its first two sections show. Until step 2 it updates only when the laptop is on, and each page says when its data was exported
-3. **Step 2** next, because every later step runs on its answer. The parse made safe to run twice comes before the spike: every option needs it, and so does the fallback job
-4. **Steps 3 and 5 are built on replay, in dev, before anything is scheduled in prod.** The time machine can run the daily chain over every morning since 2026-11-16 as that morning knew it, so the forecast and its monitoring are both seen working, and failing, on real days before the first live one. This is how the rule "no forecast in prod without its monitoring" is kept without building blind
-5. **Step 4** between them, because its fixes change what the replayed days show
-6. **Step 6** switches both on. Seven green days take at least a week of calendar, so steps 7 and 8 are built while the count runs
+1. **Step 10** before everything, though it came last: captures are being lost, and a file not taken on its day can't be taken later
+2. **Step 0** runs beside everything else: most of it waits on the calendar or on the owner, and none of it blocks
+3. **Step 1** first of the planned steps: every later step ends by adding a section to the dashboard, so its foundation has to exist. It needs nothing that isn't built: phase 1 already produces what its first two sections show. Until step 2 it updates only when the laptop is on, and each page says when its data was exported
+4. **Step 2** next, because every later step runs on its answer. The parse made safe to run twice comes before the spike: every option needs it, and so does the fallback job
+5. **Steps 3 and 5 are built on replay, in dev, before anything is scheduled in prod.** The time machine can run the daily chain over every morning since 2026-11-16 as that morning knew it, so the forecast and its monitoring are both seen working, and failing, on real days before the first live one. This is how the rule "no forecast in prod without its monitoring" is kept without building blind
+6. **Step 4** between them, because its fixes change what the replayed days show
+7. **Step 6** switches both on. Seven green days take at least a week of calendar, so steps 7 and 8 are built while the count runs
 
 ### How a step is worked
 
