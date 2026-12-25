@@ -8,7 +8,7 @@ The nine TEPCO capture jobs store their files again on their own, every run, and
 
 Since 20 December 2026, `tepco.co.jp` answers these jobs with `403 Forbidden`. The files they could not take are replaced daily and are gone; since 23 December they are taken by hand from a laptop. What was lost and how it was found: [the progress doc](../progress.md#capture-tepco-refuses-the-jobs).
 
-This step was not in the plan. It goes before the others because every day without it either loses captures or depends on one machine being awake three times a day.
+This step was not in the plan. Its parts are placed by what they wait for: the lost captures are recorded and the warehouse caught up at once; the address waits until TEPCO has been told, which waits for the dashboard to have a public address to show ([D8](#decisions)). Until then the captures depend on one machine being awake three times a day.
 
 ## What is known
 
@@ -44,15 +44,16 @@ This step was not in the plan. It goes before the others because every day witho
 
 ## Decisions
 
-All proposed, none agreed yet.
+Proposed, except where a date says agreed.
 
 - **D1.** The TEPCO jobs leave through a network of their own with a gateway and one reserved address in Tokyo: Cloud Run's Direct VPC egress with all traffic sent through the network, Cloud NAT in manual mode, one static regional address. This is the arrangement Google documents for [a static outbound address](https://docs.cloud.google.com/run/docs/configuring/static-outbound-ip). Preferred over a Serverless VPC Access connector, which keeps instances running all day for jobs that run a few minutes; over a home machine, which takes capture off the cloud and ties it to a device and a key; and over a server at another provider, which is one more place to run and may be filtered the same way
 - **D2.** Only the nine TEPCO jobs use it: the seven daily ones and the two monthly re-captures. The other sources are answered today and stay as they are; a source moves behind the address only when it refuses the shared ones too
 - **D3.** The request stays what it was: the same user agent with the link to this repository, the same dozen small files a day, no retry beyond what the jobs do now. One address, never rotated, so that TEPCO can refuse this project by itself. The fix must not make the project harder to recognise or to block
 - **D4.** If the reserved address is refused, or TEPCO says the download is unwelcome, the jobs stop and the address is not changed. What follows is then a new decision, between a home machine, asking TEPCO, and doing without the source
 - **D5.** It is proven in prod on one job first, the next-day forecast at 19:00, with the hand capture still behind it; then the other eight. The dev project has no capture jobs and no Cloud Run, only the warehouse, so there is nothing to try it on there
-- **D6.** The hand capture stays until all nine have run green for a day, and the laptop's check-ins end then
-- **D7.** The missed captures go into `dim_missed_captures` and the warehouse is caught up in this step, not later: until then prod stops at 18 December
+- **D6.** The TEPCO sources are captured from the laptop until all nine jobs have run green for a day. Agreed 2026-12-24: run locally for as long as it takes
+- **D7.** The missed captures go into `dim_missed_captures` and the warehouse is caught up first, before the address and apart from it: until then prod stops at 18 December, and the dashboard's first sections need current data
+- **D8.** TEPCO is told by the owner, through its form, once the dashboard is public, so that the message carries an address where what is done with the data can be seen. Agreed 2026-12-24. The network is built after the message is sent and does not wait for a reply. Answers Q3
 
 ## Open questions
 
@@ -60,7 +61,9 @@ All proposed, none agreed yet.
 | --- | --- | --- |
 | Q1 | Does TEPCO answer a Cloud Run job behind the reserved address as it answered the VM? | Settled by the first job in prod. Refused: D4 |
 | Q2 | Google warns of connection delays "of a minute or more" when an instance starts with Direct VPC egress, and "30s or more" with Cloud NAT. A TEPCO fetch allows 30 seconds to connect and makes three attempts, and the task has one retry. Enough? | Seen on the first job. If a run fails on its first connection, the TEPCO jobs get one more task retry, not a longer timeout |
-| Q3 | Is TEPCO told? | Yes, by the owner through its inquiry form: who downloads, what, how often, from which address, and the question whether that is welcome. The step does not wait for an answer |
+| Q3 | ~~Is TEPCO told?~~ | Answered by D8 |
+| Q7 | Which of TEPCO's forms carries the message? Its terms name two: one to announce a link to its site, which asks for the linking site's address, and one to apply for reuse beyond personal use. The dashboard will link to TEPCO beside its credit, so the first applies in any case | The link form, with the download described in it: who, what, how often, and the question whether that is welcome. Read again when the dashboard is up |
+| Q8 | Does the network wait for the message, or is it built beside the dashboard? Waiting keeps the order courteous and costs weeks of laptop captures, in which a 19:00 file is lost whenever the laptop is off that evening; the other files stay published long enough to be taken late | It waits (D8). Reversed on the owner's word |
 | Q4 | The Compute Engine API is off in prod and is not managed by Terraform, like every other service of the project. Enabling it creates a default network with rules that admit SSH and RDP from anywhere, and a default service account holding the editor role | Enabled by the owner; the default network and the role removed the same day, and the service listed in `deploy/README.md` with the others. Dev, where the test enabled it on 24 December, is treated the same |
 | Q5 | The network's size | One subnet of 64 addresses (`/26`), the smallest Direct VPC egress accepts; nine jobs of one task each use at most nine at once |
 | Q6 | Is this incident also written up as a fault scenario? | No: the PRD's scenarios are injected and replayed, and this one happened. Its record is the progress log and this folder |
@@ -77,15 +80,18 @@ About **$4 a month**, nearly all of it the address. Prices from Google's pages f
 
 ## Build order
 
-1. **This folder,** as Proposed. Then the questions that block building are settled (Q3, Q4) and it is Approved
-2. **`changes.md`:** before, after and tests
-3. **The network and one job:** the Terraform for the network, the gateway and the address, used by the 19:00 next-day forecast alone; the owner applies it. Q1 and Q2 are answered by that evening's two runs
-4. **The other eight jobs,** once the first is green
-5. **The catch-up:** the missed captures in `dim_missed_captures`, `make dagster-update`, Dagster started, the rebuild checked in the data
-6. **Built:** seven days counted, the hand capture ended, `deploy/README.md` and the capture's README true again, the bill read after a month
+1. **This folder,** as Proposed. Approved once Q4 is settled
+2. **The catch-up,** which waits for nothing: the missed captures in `dim_missed_captures`, `make dagster-update`, Dagster started, the rebuild checked in the data
+3. **[The dashboard's foundation](../01-dashboard-foundation/README.md)**, a step of its own, until its address is public
+4. **The message to TEPCO,** sent by the owner with the dashboard's address
+5. **`changes.md`:** before, after and tests
+6. **The network and one job:** the Terraform for the network, the gateway and the address, used by the 19:00 next-day forecast alone; the owner applies it. Q1 and Q2 are answered by that evening's two runs
+7. **The other eight jobs,** once the first is green
+8. **Built:** seven days counted, the hand capture ended, `deploy/README.md` and the capture's README true again, the bill read after a month
 
 ## Progress
 
+- **2026-12-24, later.** Agreed with the owner: TEPCO is told once the dashboard is public, with its address in the message, and the sources are captured from the laptop until then (D6, D8). The build order changed to match: the catch-up first, the dashboard's foundation next, then the message, then the network.
 - **2026-12-24.** Written as Proposed. The same morning a throwaway VM in the dev project, in Tokyo with an address of its own, was answered 200 by both TEPCO hosts with the jobs' user agent, minutes after the 08:45 jobs were refused; it ran two minutes without a service account and was deleted. For it the Compute Engine API was enabled in dev, which created a default service account with the editor role (the role removed the same hour) and a default network with Google's four stock firewall rules (left, with no VM behind them: Q4).
 - **2026-12-23.** The refusal found on picking the work up; the terms of all four sources read; the hand capture begun.
 
