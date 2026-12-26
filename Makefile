@@ -38,9 +38,10 @@ rules:
 	$(WITH_ENV) JTF_RULES_COMPILE=1 uv run pytest warehouse/dbt/rules
 
 # The e2e tests (e2e_tests/README.md) with this checkout's settings: their world loaded into
-# throwaway datasets, dropped after. A few minutes, a few GB billed
+# throwaway datasets, dropped after. Their ODS is among them, so it is named here: a worktree's
+# settings would send dbt to prod for it. A few minutes, a few GB billed
 e2e:
-	$(WITH_ENV) JTF_DBT_DATASET_PREFIX=ci_$$(date +%s)_e2e uv run pytest e2e_tests
+	$(WITH_ENV) JTF_ODS_PROJECT=$$JTF_BIGQUERY_PROJECT JTF_DBT_DATASET_PREFIX=ci_$$(date +%s)_e2e uv run pytest e2e_tests
 
 image:
 	docker build -t $(IMAGE) .

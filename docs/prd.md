@@ -138,6 +138,7 @@ What it needs:
 
 - `exact`: every version of the input read at `T` was captured, with its real fetch time. A capacity release dated by the history rule counts too: its files never changed after its date, and the rule never dates it early, so it is as precise as a capture
 - `approximate`: the input read at `T` holds history dated by a rule. A replay at `T` is exact only where every input its model reads is. Before capture start, JEPX is exact; TEPCO actuals are optimistic (later corrections are baked in); weather is pessimistic (`previous_day2`) or relies on assumed delays (Single Runs); the TEPCO benchmark is absent. The optimism-gap experiment and a `previous_day2` vs Single Runs comparison measure how far off each one is
+- `missing`: `T` read fewer versions than the input holds, because its capture was refused or came after `T`. It holds for the actuals, whose size is known: 48 half-hours of D−2, a week of them for the seven-day mean. A value is known from its fetch, so a later capture never fills that `T`: the input stays empty there, the decision time is marked, and a run counts it as degraded
 
 **Tests and checks**
 
