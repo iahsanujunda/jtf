@@ -35,7 +35,7 @@ Because inputs are read as of `T` and nothing is overwritten, a past forecast ca
 
 Every run records its `T`, its code, its model and a fingerprint of what it read and wrote, so two runs are compared by fingerprint, not by eye.
 
-**Fidelity.** A rebuilt morning is only as true as its `known_at` values. Each run states, per input, whether what it read was captured at the time (exact) or is history dated by a rule (approximate), and every score says which it rests on.
+**Fidelity.** A rebuilt morning is only as true as its `known_at` values. Each run states, per input, whether what it read was captured at the time (exact), is history dated by a rule (approximate), or did not arrive by the decision time (missing), and every score says which it rests on.
 
 ## From source to forecast
 

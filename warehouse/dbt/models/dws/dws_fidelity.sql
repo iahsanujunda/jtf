@@ -15,6 +15,13 @@
   - actuals_7d: the versions of the slots of D−8 to D−2 current at T, delivered and curtailed,
     which the seven-day mean reads. Approximate while any of the seven days was read from history
 
+  The two inputs read from the actuals have a known size: 48 half-hours of D−2, and 672 values
+  for the week (seven days, 48 half-hours, delivered and curtailed). Where T read fewer, the input
+  is `missing`, not exact: the morning's capture of the actuals was refused or came after T, and
+  a value is known from its fetch, so no later capture fills that decision time. Such a decision
+  time keeps its row, with what it did read. Weather and capacity have no fixed size; a decision
+  time that read no weather has no weather row (dim_missed_captures).
+
   A run is exact at T only where every input its model reads is (ads_ml_runs).
 #}
 
@@ -27,10 +34,11 @@ actuals_d2 as (
         d.decision_time,
         d.target_day,
         'actuals_d2' as input,
-        count(*) as versions_read,
+        48 as versions_expected,
+        count(v.slot_start) as versions_read,
         countif(v.basis = 'rule') as approximate_versions
     from decisions as d
-    inner join {{ ref('dwd_tepco_actuals') }} as v
+    left join {{ ref('dwd_tepco_actuals') }} as v
         on
             v.measure = 'solar'
             and date(v.slot_start, 'Asia/Tokyo') = date_sub(d.target_day, interval 2 day)
@@ -43,10 +51,11 @@ actuals_7d as (
         d.decision_time,
         d.target_day,
         'actuals_7d' as input,
-        count(*) as versions_read,
+        7 * 48 * 2 as versions_expected,
+        count(w.slot_start) as versions_read,
         countif(w.basis = 'rule') as approximate_versions
     from decisions as d
-    inner join {{ ref('dwd_tepco_actuals') }} as w
+    left join {{ ref('dwd_tepco_actuals') }} as w
         on
             w.measure in ('solar', 'solar_curtailed')
             and date(w.slot_start, 'Asia/Tokyo')
@@ -60,6 +69,7 @@ weather as (
         decision_time,
         target_day,
         'weather' as input,
+        cast(null as int64) as versions_expected,
         count(*) as versions_read,
         countif(source != 'live') as approximate_versions
     from {{ ref('dws_weather') }}
@@ -71,6 +81,7 @@ capacity as (
         c.decision_time,
         c.target_day,
         'capacity' as input,
+        cast(null as int64) as versions_expected,
         count(*) as versions_read,
         countif(
             r.basis = 'rule'
@@ -98,7 +109,12 @@ select
     decision_time,
     target_day,
     input,
+    versions_expected,
     versions_read,
     approximate_versions,
-    if(approximate_versions = 0, 'exact', 'approximate') as fidelity
+    case
+        when versions_read < versions_expected then 'missing'
+        when approximate_versions = 0 then 'exact'
+        else 'approximate'
+    end as fidelity
 from inputs
