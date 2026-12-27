@@ -205,10 +205,14 @@ class BacktestWarehouse:
         """
         return self._query(sql, run_id=("STRING", run_id))["fingerprint"].iloc[0]
 
-    def fidelity(self, first_day: date, last_day: date, inputs: tuple[str, ...]) -> pd.Series:
-        """Per decision time of the target days, whether every one of `inputs` is exact."""
+    def fidelity(self, first_day: date, last_day: date, inputs: tuple[str, ...]) -> pd.DataFrame:
+        """Indexed by the decision times of the target days: whether every one of `inputs` is
+        exact, and whether any of them is missing."""
         sql = f"""
-            select decision_time, logical_and(fidelity = 'exact') as exact
+            select
+                decision_time,
+                logical_and(fidelity = 'exact') as exact,
+                logical_or(fidelity = 'missing') as missing
             from `{self.table("dws", "dws_fidelity")}`
             where target_day between @first and @last and input in unnest(@inputs)
             group by decision_time
@@ -222,7 +226,7 @@ class BacktestWarehouse:
             ]
         )
         found = self.client.query(sql, job_config=config).to_dataframe()
-        return found.set_index("decision_time")["exact"].astype(bool)
+        return found.set_index("decision_time")[["exact", "missing"]].astype(bool)
 
     def append_run(self, record: pd.DataFrame) -> None:
         """Append one run's record; ads_ml_runs is append-only, like the predictions."""

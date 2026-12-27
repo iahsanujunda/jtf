@@ -102,7 +102,7 @@ class FakeWarehouse:
     def fidelity(self, first_day, last_day, inputs):
         self.fidelity_asked_of = inputs
         times = self._days(first_day, last_day)["decision_time"].unique()
-        return pd.Series(False, index=times)
+        return pd.DataFrame({"exact": False, "missing": False}, index=times)
 
     def append_run(self, record):
         self.runs.append(record)

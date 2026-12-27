@@ -196,7 +196,9 @@ models:
     description: >
       How exact each decision time's inputs are: per decision time and input (actuals_d2, actuals_7d,
       weather, capacity), the versions T read and how many are approximate. Fidelity comes from what T read,
-      not from a date (notebooks/06_warehouse_against_sources.ipynb, section 3; PRD, Fidelity).
+      not from a date (notebooks/06_warehouse_against_sources.ipynb, section 3; PRD, Fidelity). An
+      input read from the actuals that T read short of its size is missing: the morning's capture
+      was refused or came after T.
     columns:
       - name: decision_time
         data_tests: [not_null]
@@ -207,26 +209,36 @@ models:
           - accepted_values:
               arguments:
                 values: [actuals_d2, actuals_7d, weather, capacity]
+      - name: versions_expected
+        description: >
+          What the input holds when whole: 48 for actuals_d2 (the half-hours of D−2), 672 for
+          actuals_7d (seven days, delivered and curtailed). Null for weather and capacity, which
+          have no fixed size.
       - name: versions_read
-        description: The versions or values the input read at T.
+        description: The versions or values the input read at T. Zero only for a missing input.
       - name: approximate_versions
         description: >
           Those dated by a rule in a way that may differ from what was known then: rule-dated
           actuals, weather from the history sources, a rule-dated release whose files changed after
           its known_at.
       - name: fidelity
-        description: exact when no version read is approximate.
+        description: >
+          missing when T read fewer versions than the input holds; otherwise exact when no version
+          read is approximate.
         data_tests:
           - accepted_values:
               arguments:
-                values: [exact, approximate]
+                values: [exact, approximate, missing]
     data_tests:
       - unique_combination:
           arguments:
             columns: [decision_time, input]
       - expression_is_true:
           arguments:
-            expression: versions_read > 0 and approximate_versions between 0 and versions_read
+            expression: >
+              approximate_versions between 0 and versions_read
+              and (versions_read > 0 or fidelity = 'missing')
+              and (versions_expected is null or versions_read <= versions_expected)
 
 unit_tests:
   # T is 09:00 JST on 2026-11-16 (00:00 UTC); its target day is 2026-11-17, D−2 is 2026-11-15.
@@ -615,7 +627,9 @@ unit_tests:
       the 17th: D−2's slots are captured, the weather is the live capture, and the rule-dated
       release's files are unchanged since its known_at, so it counts as exact. The seven days back
       read curtailed output too, and at T on the 17th still hold the rule-dated slot of the 15th:
-      actuals_7d stays approximate where actuals_d2 is already exact.
+      approximate_versions of actuals_7d stays 1 where actuals_d2 already has none. The actuals
+      given here are a handful of slots, far short of a day or a week, so both actuals inputs are
+      missing whatever their versions' basis: the test after the next gives them at full size.
     model: dws_fidelity
     given:
       - input: ref('dws_decision_slots')
@@ -645,12 +659,12 @@ unit_tests:
           - {ref_date: "2026-06-30", basis: rule, known_at: "2026-11-01 15:00:00+00", known_until: null, a_last_modified: "2026-11-10 00:00:00+00", b_last_modified: "2026-11-01 00:00:00+00"}
     expect:
       rows:
-        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_d2, versions_read: 2, approximate_versions: 1, fidelity: approximate}
-        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_7d, versions_read: 3, approximate_versions: 1, fidelity: approximate}
+        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_d2, versions_read: 2, approximate_versions: 1, fidelity: missing}
+        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_7d, versions_read: 3, approximate_versions: 1, fidelity: missing}
         - {decision_time: "2026-11-16 00:00:00+00", input: weather, versions_read: 2, approximate_versions: 2, fidelity: approximate}
         - {decision_time: "2026-11-16 00:00:00+00", input: capacity, versions_read: 2, approximate_versions: 1, fidelity: approximate}
-        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_d2, versions_read: 1, approximate_versions: 0, fidelity: exact}
-        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_7d, versions_read: 5, approximate_versions: 1, fidelity: approximate}
+        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_d2, versions_read: 1, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_7d, versions_read: 5, approximate_versions: 1, fidelity: missing}
         - {decision_time: "2026-11-17 00:00:00+00", input: weather, versions_read: 1, approximate_versions: 0, fidelity: exact}
         - {decision_time: "2026-11-17 00:00:00+00", input: capacity, versions_read: 1, approximate_versions: 0, fidelity: exact}
 
@@ -711,3 +725,57 @@ unit_tests:
         - {slot_start: "2026-11-17 03:00:00+00", forecast_ghi_w_m2: 630, forecast_direct_w_m2: 100, forecast_cloud_cover_pct: 30, forecast_temperature_c: 15, forecast_ghi_mean_7d_w_m2: 400}
         - {slot_start: "2026-11-17 03:30:00+00", forecast_ghi_w_m2: 630, forecast_direct_w_m2: 100, forecast_cloud_cover_pct: 30, forecast_temperature_c: 15, forecast_ghi_mean_7d_w_m2: null}
 
+
+  # Three mornings. The fetch of the 16th at 08:45 JST holds the 15th whole and the first 17
+  # half-hours of the 16th; the rest of the 16th comes at 09:05 on the 17th, after that day's T;
+  # the 17th comes at 09:05 on the 18th, after that day's T.
+  - name: an_input_read_short_of_its_size_is_missing
+    description: >
+      At T on the 16th, D−2 is the 15th and all 48 half-hours are known: exact. At T on the 17th,
+      D−2 is the 16th and the capture came five minutes after T: the 17 half-hours an earlier file
+      held are read, and the input is missing. At T on the 18th nothing of D−2 is known: the row
+      is kept, with zero read, and is missing. At T on the 19th all 48 of D−2 are known, one of
+      them rule-dated: read in full, so approximate, not missing. The week is short of its 672
+      values at all four.
+    model: dws_fidelity
+    given:
+      - input: ref('dws_decision_slots')
+        rows:
+          - {decision_time: "2026-11-16 00:00:00+00", target_day: "2026-11-17"}
+          - {decision_time: "2026-11-17 00:00:00+00", target_day: "2026-11-18"}
+          - {decision_time: "2026-11-18 00:00:00+00", target_day: "2026-11-19"}
+          - {decision_time: "2026-11-19 00:00:00+00", target_day: "2026-11-20"}
+      - input: ref('dwd_tepco_actuals')
+        format: sql
+        rows: |
+          select
+              timestamp_add(day_start, interval 30 * slot minute) as slot_start,
+              'solar' as measure,
+              cast(100 as float64) as value_mw,
+              known_at,
+              cast(null as timestamp) as known_until,
+              basis
+          from unnest([
+              struct(timestamp '2026-11-14 15:00:00+00' as day_start, 0 as first_slot, 47 as last_slot, timestamp '2026-11-15 23:45:00+00' as known_at, 'captured' as basis),
+              struct(timestamp '2026-11-15 15:00:00+00', 0, 16, timestamp '2026-11-15 23:45:00+00', 'captured'),
+              struct(timestamp '2026-11-15 15:00:00+00', 17, 47, timestamp '2026-11-17 00:05:00+00', 'captured'),
+              struct(timestamp '2026-11-16 15:00:00+00', 0, 47, timestamp '2026-11-18 00:05:00+00', 'captured'),
+              struct(timestamp '2026-11-17 15:00:00+00', 0, 0, timestamp '2026-11-17 16:30:00+00', 'rule'),
+              struct(timestamp '2026-11-17 15:00:00+00', 1, 47, timestamp '2026-11-18 23:45:00+00', 'captured')
+          ]), unnest(generate_array(first_slot, last_slot)) as slot
+      - input: ref('dws_weather')
+        rows: []
+      - input: ref('dws_capacity')
+        rows: []
+      - input: ref('dwd_capacity_releases')
+        rows: []
+    expect:
+      rows:
+        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_d2, versions_expected: 48, versions_read: 48, approximate_versions: 0, fidelity: exact}
+        - {decision_time: "2026-11-16 00:00:00+00", input: actuals_7d, versions_expected: 672, versions_read: 48, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_d2, versions_expected: 48, versions_read: 17, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-17 00:00:00+00", input: actuals_7d, versions_expected: 672, versions_read: 65, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-18 00:00:00+00", input: actuals_d2, versions_expected: 48, versions_read: 0, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-18 00:00:00+00", input: actuals_7d, versions_expected: 672, versions_read: 96, approximate_versions: 0, fidelity: missing}
+        - {decision_time: "2026-11-19 00:00:00+00", input: actuals_d2, versions_expected: 48, versions_read: 48, approximate_versions: 1, fidelity: approximate}
+        - {decision_time: "2026-11-19 00:00:00+00", input: actuals_7d, versions_expected: 672, versions_read: 192, approximate_versions: 1, fidelity: missing}

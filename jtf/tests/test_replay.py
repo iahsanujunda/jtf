@@ -7,7 +7,16 @@ import pandas as pd
 import pytest
 
 from jtf.ml.backtest import MEAN_7D, PERSISTENCE
-from jtf.ml.replay import MODELS, Mismatch, Model, Refused, reproduce, run, target_day
+from jtf.ml.replay import (
+    MODELS,
+    NORMAL,
+    Mismatch,
+    Model,
+    Refused,
+    reproduce,
+    run,
+    target_day,
+)
 from jtf.ml.warehouse import KEY_COLUMNS, OUTPUT_COLUMNS
 
 CODE = {"git_commit": "abc123", "git_dirty": "false", "image_digest": ""}
@@ -20,8 +29,8 @@ def fingerprint(rows: pd.DataFrame, columns: list[str]) -> str:
 
 
 class FakeRunWarehouse:
-    def __init__(self, features: pd.DataFrame, exact: pd.Series):
-        self.feature_rows, self.exact = features, exact
+    def __init__(self, features: pd.DataFrame, fidelity: pd.DataFrame):
+        self.feature_rows, self.fidelity_rows = features, fidelity
         self.predictions: list[pd.DataFrame] = []
         self.runs: list[pd.DataFrame] = []
 
@@ -45,7 +54,7 @@ class FakeRunWarehouse:
 
     def fidelity(self, first_day, last_day, inputs):
         self.fidelity_asked_of = inputs
-        return self.exact
+        return self.fidelity_rows
 
     def append_run(self, record):
         self.runs.append(record)
@@ -76,8 +85,9 @@ def warehouse():
             "solar_mean_7d_mw": [4000.0, 4100.0, 4200.0, 4300.0],
         }
     )
-    exact = pd.Series([False, True], index=times)  # the 16th's D−2 was partly rule-dated
-    return FakeRunWarehouse(features, exact)
+    # The 16th's D−2 was partly rule-dated; both mornings' actuals reached them.
+    fidelity = pd.DataFrame({"exact": [False, True], "missing": [False, False]}, index=times)
+    return FakeRunWarehouse(features, fidelity)
 
 
 def what_if(warehouse, run_id="r1", **kwargs):
@@ -133,6 +143,18 @@ def test_a_run_is_exact_only_where_the_inputs_its_model_reads_are(warehouse, mod
     days = {"first_day": date(2026, 11, 17), "last_day": date(2026, 11, 18)}
     run(warehouse, run_id="r1", mode="what-if", model=model, code=CODE, now=NOW, **days)
     assert warehouse.fidelity_asked_of == inputs
+
+
+def test_a_decision_time_its_actuals_did_not_reach_is_counted_as_degraded(warehouse):
+    assert what_if(warehouse)["degraded"] == 0
+
+    warehouse.fidelity_rows.loc[decision("2026-11-17"), ["exact", "missing"]] = [False, True]
+    record = what_if(warehouse, run_id="r2")
+
+    assert (record["degraded"], record["decision_times"]) == (1, 2)
+    assert (record["exact"], record["approximate"]) == (0, 2)
+    (_, predictions) = warehouse.predictions
+    assert set(predictions["level"]) == {NORMAL}  # nothing answers in their place yet
 
 
 def test_the_target_day_is_the_day_after_the_decision_time_in_jst():

@@ -23,6 +23,11 @@ decision time, the capture being late, the whole target day is answered by the f
 prediction says which level it was made at, and the run counts the decision times it degraded
 (plan, Fallback ladder; notebooks/14_a_forecast_without_the_days_weather.ipynb: given empty
 weather the model itself reads a dark day). A fault preset injects such a failure on purpose.
+
+A decision time that the actuals its model reads did not reach in full (`dws_fidelity` says
+`missing`: their capture came after it, or not at all) is counted as degraded too. Its predictions
+are what the model gives from the features as they are, empty where the actuals are, and keep
+their level: nothing answers in their place yet.
 """
 
 from __future__ import annotations
@@ -210,8 +215,9 @@ class RunWarehouse(Protocol):
         """Per last day, the fingerprint of what `training` gives up to it."""
         ...
 
-    def fidelity(self, first_day: date, last_day: date, inputs: tuple[str, ...]) -> pd.Series:
-        """Per decision time of the target days, whether every input is exact."""
+    def fidelity(self, first_day: date, last_day: date, inputs: tuple[str, ...]) -> pd.DataFrame:
+        """Indexed by the decision times of the target days: `exact`, whether every input is,
+        and `missing`, whether any input did not reach the decision time in full."""
         ...
 
     def append_run(self, record: pd.DataFrame) -> None: ...
@@ -264,7 +270,9 @@ def run(
     rows = features.assign(run_id=run_id, model=spec.name, mode=mode, level=level, **said)
     rows = rows[PREDICTION_COLUMNS]
     warehouse.append_predictions(rows)
-    exact = warehouse.fidelity(first_day, last_day, spec.inputs)
+    fidelity = warehouse.fidelity(first_day, last_day, spec.inputs)
+    exact = fidelity["exact"]
+    short = features["decision_time"].isin(fidelity.index[fidelity["missing"]])
     record = {
         "run_id": run_id,
         "mode": mode,
@@ -280,7 +288,7 @@ def run(
         "exact": int(exact.sum()),
         "approximate": int((~exact).sum()),
         "fault": fault,
-        "degraded": int(features.loc[late, "decision_time"].nunique()),
+        "degraded": int(features.loc[late | short, "decision_time"].nunique()),
         "inputs_fingerprint": warehouse.inputs_fingerprint(first_day, last_day, spec.features),
         "outputs_fingerprint": warehouse.outputs_fingerprint(run_id),
         "training_fingerprint": training_fingerprint,

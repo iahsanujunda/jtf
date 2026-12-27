@@ -1,7 +1,8 @@
--- Every decision time has a fidelity for each of its four inputs: a missing one would leave a
+-- Every decision time has a fidelity for each of its four inputs: an absent one would leave a
 -- run's fidelity unknown, not exact. A decision time whose live capture is recorded as missed
 -- (the seed dim_missed_captures) read no weather, so it has the other three and no fourth; a
--- run of it is counted as degraded (ads_ml_runs).
+-- run of it is counted as degraded (ads_ml_runs). The two inputs read from the actuals always
+-- have their row: one the capture did not reach says `missing` there, with what it did read.
 {{ config(meta={'dagster': {'ref': {'name': 'dws_fidelity'}}}) }}
 
 with decisions as (
